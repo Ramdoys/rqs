@@ -1,0 +1,93 @@
+{
+  "name": "rustqs",
+  "version": "0.1.0",
+  "description": "Drop-in replacement for qs, with the parsing done in Rust/WebAssembly",
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ramdoys/rustqs.git"
+  },
+  "homepage": "https://github.com/Ramdoys/rustqs#readme",
+  "bugs": {
+    "url": "https://github.com/Ramdoys/rustqs/issues"
+  },
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "types": "./types/index.d.ts",
+  "files": [
+    "dist",
+    "lib",
+    "types",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build:wasm": "bash scripts/build-wasm.sh && node scripts/embed-wasm.mjs",
+    "build:ts": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json",
+    "build": "npm run build:wasm && npm run build:ts",
+    "test:rust": "node test/fixtures/gen-chains.mjs && cargo test --workspace",
+    "test:fixtures": "node test/fixtures/gen-chains.mjs",
+    "test:upstream": "node test/upstream/run.mjs",
+    "test:fuzz": "node --test test/fuzz.test.mjs",
+    "test": "npm run test:rust && npm run build:ts && npm run test:types && npm run test:upstream && npm run test:dropin && npm run test:fuzz && npm run test:smoke",
+    "bench": "node bench/parse.bench.mjs",
+    "prepack": "npm run build",
+    "test:types": "tsc -p test/types/tsconfig.json",
+    "test:smoke": "node test/smoke.mjs",
+    "test:dropin": "node --test test/dropin.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/qs": "6.15.1",
+    "es-value-fixtures": "1.7.1",
+    "for-each": "0.3.5",
+    "has-bigints": "1.1.0",
+    "has-override-mistake": "1.0.1",
+    "has-property-descriptors": "1.0.2",
+    "has-proto": "1.2.0",
+    "has-symbols": "1.1.0",
+    "iconv-lite": "0.7.3",
+    "mitata": "1.0.34",
+    "mock-property": "1.1.2",
+    "object-inspect": "1.14.0",
+    "qs": "6.17.1",
+    "safer-buffer": "2.1.2",
+    "tape": "5.11.0",
+    "typescript": "7.0.2"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./lib": "./lib/index.js",
+    "./lib/index": "./lib/index.js",
+    "./lib/index.js": "./lib/index.js",
+    "./lib/parse": "./lib/parse.js",
+    "./lib/parse.js": "./lib/parse.js",
+    "./lib/stringify": "./lib/stringify.js",
+    "./lib/stringify.js": "./lib/stringify.js",
+    "./lib/formats": "./lib/formats.js",
+    "./lib/formats.js": "./lib/formats.js",
+    "./lib/utils": "./lib/utils.js",
+    "./lib/utils.js": "./lib/utils.js",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "qs",
+    "querystring",
+    "query-string",
+    "parse",
+    "stringify",
+    "wasm",
+    "webassembly"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

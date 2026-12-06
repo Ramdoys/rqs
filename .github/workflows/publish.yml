@@ -1,0 +1,60 @@
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # trusted publishing; npm also attaches provenance automatically
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Check the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} doesn't match package.json version ${version}"
+            exit 1
+          fi
+
+      # Trusted publishing needs npm 11.5.1 or newer. If the npm that ships with
+      # Node is older, publishing fails with a confusing 404.
+      - run: npm install -g npm@latest
+
+      - name: Skip if this version is already on npm
+        id: published
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already published, nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.published.outputs.skip != 'true'
+        run: npm ci
+      - if: steps.published.outputs.skip != 'true'
+        run: npm run build
+      - if: steps.published.outputs.skip != 'true'
+        run: npm test
+
+      # Authenticates through npm trusted publishing (the id-token permission
+      # above), so no npm token is stored anywhere. The trusted publisher only
+      # allows staging: the version is uploaded but stays hidden until it's
+      # approved with 2FA, on npmjs.com or with `npm stage approve <id>`.
+      # prepack rebuilds, which is quick by now.
+      - if: steps.published.outputs.skip != 'true'
+        run: npm stage publish

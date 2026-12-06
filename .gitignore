@@ -1,0 +1,7 @@
+/target
+/node_modules
+/dist
+/wasm/*.wasm
+/test/upstream/.qs
+/js/src/wasm-bytes.ts
+/crates/rustqs-core/tests/fixtures/qs-chains.json

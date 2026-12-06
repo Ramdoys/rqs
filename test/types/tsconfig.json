@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "module": "CommonJS",
+    "target": "ES2022",
+    "esModuleInterop": true,
+    "skipLibCheck": false,
+    "types": [],
+    "paths": { "rustqs": ["../../types/index.d.ts"] }
+  },
+  "files": ["check.ts"]
+}

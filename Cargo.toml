@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = ["crates/rustqs-core", "crates/rustqs-wasm"]
+# crates/rustqs-napi joins in a later step.
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "BSD-3-Clause"
+rust-version = "1.88"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Size-tuned profile for the shipped .wasm (compare against `release` in benches).
+[profile.wasm]
+inherits = "release"
+opt-level = "s"

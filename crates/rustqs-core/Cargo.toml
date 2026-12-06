@@ -1,0 +1,12 @@
+[package]
+name = "rustqs-core"
+description = "Allocation-free qs-compatible query string scanner emitting a flat u32 token tape"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"
